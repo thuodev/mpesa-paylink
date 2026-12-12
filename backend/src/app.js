@@ -4,6 +4,7 @@ import { config } from "./config/env.js";
 import { query } from "./db/pool.js";
 
 import { notFound, errorHandler } from "./middleware/error.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ status: "error", database: "unreachable" });
   }
 });
+app.use("/api/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
