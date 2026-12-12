@@ -1,0 +1,20 @@
+import express from "express";
+import cors from "cors";
+import { config } from "./config/env.js";
+import { query } from "./db/pool.js";
+
+const app = express();
+
+app.use(cors({ origin: config.frontendUrl }));
+app.use(express.json());
+
+app.get("/health", async (req, res) => {
+  try {
+    await query("SELECT 1");
+    res.json({ status: "ok", database: "connected" });
+  } catch (err) {
+    res.status(500).json({ status: "error", database: "unreachable" });
+  }
+});
+
+export default app;
