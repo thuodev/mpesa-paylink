@@ -3,6 +3,8 @@ import cors from "cors";
 import { config } from "./config/env.js";
 import { query } from "./db/pool.js";
 
+import { notFound, errorHandler } from "./middleware/error.js";
+
 const app = express();
 
 app.use(cors({ origin: config.frontendUrl }));
@@ -16,5 +18,8 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ status: "error", database: "unreachable" });
   }
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
