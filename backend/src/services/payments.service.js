@@ -196,8 +196,16 @@ export const getPaymentStatus = async (slug) => {
     payment = await reconcilePending(payment);
   }
 
+  // issueReceipt is safe to repeat: it returns the existing receipt, or creates a missing one
+  let receiptUrl = null;
+  if (payment?.status === "success") {
+    const receipt = await issueReceipt(payment.id);
+    receiptUrl = `/api/receipts/${payment.id}?token=${receipt.download_token}`;
+  }
+
   return {
     linkStatus: payment?.status === "success" ? "paid" : link.status,
     payment: payment ? Payment.toPublic(payment) : null,
+    receiptUrl,
   };
 };
