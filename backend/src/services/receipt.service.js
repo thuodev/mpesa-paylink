@@ -3,7 +3,7 @@ import { maskPhone } from "../utils/phone.js";
 import crypto from "node:crypto";
 import * as Receipt from "../models/receipt.model.js";
 import { HttpError } from "../middleware/error.js";
-
+import { sendReceiptEmail } from "./email.service.js";
 // Change these to re-skin the receipt (later: a per-business brand colour)
 const PALETTE = {
   paper: "#FBF8F3", // page background
@@ -253,4 +253,27 @@ export const getReceiptPdf = async (paymentId, token) => {
 
   const pdf = await buildReceiptPdf(ctx, receipt.receipt_no);
   return { pdf, filename: `${receipt.receipt_no}.pdf` };
+};
+
+// Emails the receipt to the client if the link has a client email and it hasn't gone out yet
+export const emailReceipt = async (paymentId) => {
+  const receipt = await Receipt.findByPaymentId(paymentId);
+  if (!receipt || receipt.emailed_at) return false;
+
+  const ctx = await Receipt.findContext(paymentId);
+  if (!ctx?.client_email) return false;
+
+  const pdf = await buildReceiptPdf(ctx, receipt.receipt_no);
+  const sent = await sendReceiptEmail({
+    to: ctx.client_email,
+    businessName: ctx.business_name,
+    clientName: ctx.client_name,
+    title: ctx.title,
+    amount: ctx.amount,
+    receiptNo: receipt.receipt_no,
+    pdf,
+  });
+
+  if (sent) await Receipt.markEmailed(receipt.id);
+  return sent;
 };

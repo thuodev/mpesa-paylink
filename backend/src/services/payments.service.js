@@ -3,7 +3,8 @@ import * as Payment from "../models/payment.model.js";
 import * as linksService from "./links.service.js";
 import { initiateStkPush, queryStkStatus } from "./mpesa.service.js";
 import * as Link from "../models/link.model.js";
-import { issueReceipt } from "./receipt.service.js";
+
+import { issueReceipt, emailReceipt } from "./receipt.service.js";
 
 // An STK prompt stays open on the phone for about a minute
 const PENDING_WINDOW_SECONDS = 90;
@@ -92,15 +93,21 @@ export const handleCallback = async (payload) => {
   const items = cb.CallbackMetadata?.Item;
 
   const status = statusFromResultCode(resultCode);
-
-  // A receipt failure must never undo or block a payment that already went through
+  // A receipt or email failure must never undo or block a payment that already went through
   const markPaid = async (payment) => {
     await Link.updateStatus(payment.link_id, "paid");
+
     try {
       await issueReceipt(payment.id);
     } catch (err) {
       console.error("Receipt creation failed:", err);
+      return;
     }
+
+    // Sent in the background: Safaricom's callback and the pay page must not wait for SMTP
+    emailReceipt(payment.id).catch((err) =>
+      console.error("Receipt email failed:", err.message),
+    );
   };
 
   let receipt;
