@@ -77,3 +77,10 @@ export const getPublicLink = async (slug) => {
     expiresAt: link.expires_at,
   };
 };
+
+// The full link row (with expiry applied), for payment logic that needs the id and amount
+export const getLinkBySlug = async (slug) => {
+  const link = await Link.findBySlug(slug);
+  if (!link) throw new HttpError(404, "Payment link not found");
+  return applyExpiry(link);
+};
