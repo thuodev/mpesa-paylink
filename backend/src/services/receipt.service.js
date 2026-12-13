@@ -1,5 +1,7 @@
 import PDFDocument from "pdfkit";
 import { maskPhone } from "../utils/phone.js";
+import crypto from "node:crypto";
+import * as Receipt from "../models/receipt.model.js";
 
 // Change these to re-skin the receipt (later: a per-business brand colour)
 const PALETTE = {
@@ -230,3 +232,13 @@ export const buildReceiptPdf = (ctx, receiptNo) =>
 
     doc.end();
   });
+
+// Safe to call more than once: a payment only ever gets one receipt
+export const issueReceipt = async (paymentId) => {
+  const created = await Receipt.createIfMissing({
+    paymentId,
+    receiptNo: await Receipt.nextReceiptNo(),
+    downloadToken: crypto.randomBytes(24).toString("hex"),
+  });
+  return created ?? (await Receipt.findByPaymentId(paymentId));
+};

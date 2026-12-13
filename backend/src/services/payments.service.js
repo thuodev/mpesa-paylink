@@ -3,6 +3,7 @@ import * as Payment from "../models/payment.model.js";
 import * as linksService from "./links.service.js";
 import { initiateStkPush, queryStkStatus } from "./mpesa.service.js";
 import * as Link from "../models/link.model.js";
+import { issueReceipt } from "./receipt.service.js";
 
 // An STK prompt stays open on the phone for about a minute
 const PENDING_WINDOW_SECONDS = 90;
@@ -92,6 +93,16 @@ export const handleCallback = async (payload) => {
 
   const status = statusFromResultCode(resultCode);
 
+  // A receipt failure must never undo or block a payment that already went through
+  const markPaid = async (payment) => {
+    await Link.updateStatus(payment.link_id, "paid");
+    try {
+      await issueReceipt(payment.id);
+    } catch (err) {
+      console.error("Receipt creation failed:", err);
+    }
+  };
+
   let receipt;
   let paidAt;
 
@@ -123,9 +134,7 @@ export const handleCallback = async (payload) => {
   });
   if (!updated) return;
 
-  if (status === "success") {
-    await Link.updateStatus(payment.link_id, "paid");
-  }
+  if (status === "success") await markPaid(payment);
 
   return updated;
 };
@@ -167,7 +176,7 @@ const reconcilePending = async (payment) => {
   // The real callback got there first: use its result
   if (!updated) return (await Payment.findById(payment.id)) ?? payment;
 
-  if (status === "success") await Link.updateStatus(payment.link_id, "paid");
+  if (status === "success") await markPaid(payment);
   return updated;
 };
 
