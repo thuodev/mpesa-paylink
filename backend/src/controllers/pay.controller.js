@@ -14,3 +14,10 @@ export const startPayment = async (req, res) => {
   // 202 Accepted: the prompt is sent, but the payment isn't complete yet
   res.status(202).json({ payment });
 };
+
+export const getStatus = async (req, res) => {
+  const status = await paymentsService.getPaymentStatus(
+    req.validated.params.slug,
+  );
+  res.json(status);
+};

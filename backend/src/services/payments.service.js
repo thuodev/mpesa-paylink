@@ -128,3 +128,14 @@ export const handleCallback = async (payload) => {
 
   return updated;
 };
+
+// The pay page polls this after starting a payment
+export const getPaymentStatus = async (slug) => {
+  const link = await linksService.getLinkBySlug(slug);
+  const payment = await Payment.findLatestByLink(link.id);
+
+  return {
+    linkStatus: link.status,
+    payment: payment ? Payment.toPublic(payment) : null,
+  };
+};

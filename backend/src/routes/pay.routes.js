@@ -20,4 +20,10 @@ router.post(
   payController.startPayment,
 );
 
+router.get(
+  "/:slug/status",
+  validate(slugParamSchema, "params"),
+  payController.getStatus,
+);
+
 export default router;
