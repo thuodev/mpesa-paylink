@@ -6,6 +6,7 @@ import { query } from "./db/pool.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 import authRoutes from "./routes/auth.routes.js";
 import linksRoutes from "./routes/links.routes.js";
+import payRoutes from "./routes/pay.routes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.get("/health", async (req, res) => {
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/links", linksRoutes);
+app.use("/api/pay", payRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
