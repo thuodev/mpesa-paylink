@@ -114,3 +114,48 @@ export const initiateStkPush = async ({
     checkoutRequestId: data.CheckoutRequestID,
   };
 };
+
+// Returns { resultCode, resultDesc } once Safaricom knows the outcome, or null if it is
+// still undecided or the lookup failed (the caller simply tries again later)
+export const queryStkStatus = async (checkoutRequestId) => {
+  const { shortcode, passkey } = config.mpesa;
+
+  const token = await getAccessToken();
+  const timestamp = makeTimestamp();
+  const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString(
+    "base64",
+  );
+
+  let res;
+  try {
+    res = await fetch(`${baseUrl}/mpesa/stkpushquery/v1/query`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        BusinessShortCode: shortcode,
+        Password: password,
+        Timestamp: timestamp,
+        CheckoutRequestID: checkoutRequestId,
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+  } catch (err) {
+    console.error("STK query request failed:", err.message);
+    return null;
+  }
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    // 500.001.1001 is the normal "still being processed" answer
+    if (data.errorCode !== "500.001.1001")
+      console.error("STK query error:", res.status, data);
+    return null;
+  }
+
+  if (data.ResultCode === undefined) return null;
+  return { resultCode: Number(data.ResultCode), resultDesc: data.ResultDesc };
+};

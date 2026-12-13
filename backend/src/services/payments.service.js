@@ -1,7 +1,7 @@
 import { HttpError } from "../middleware/error.js";
 import * as Payment from "../models/payment.model.js";
 import * as linksService from "./links.service.js";
-import { initiateStkPush } from "./mpesa.service.js";
+import { initiateStkPush, queryStkStatus } from "./mpesa.service.js";
 import * as Link from "../models/link.model.js";
 
 // An STK prompt stays open on the phone for about a minute
@@ -55,6 +55,9 @@ export const startPayment = async (slug, phone) => {
 
 const CANCELLED_BY_USER = 1032;
 
+const statusFromResultCode = (code) =>
+  code === 0 ? "success" : code === CANCELLED_BY_USER ? "cancelled" : "failed";
+
 const metaValue = (items = [], name) =>
   items.find((item) => item.Name === name)?.Value;
 
@@ -87,9 +90,7 @@ export const handleCallback = async (payload) => {
   const resultCode = Number(cb.ResultCode);
   const items = cb.CallbackMetadata?.Item;
 
-  let status = "failed";
-  if (resultCode === 0) status = "success";
-  else if (resultCode === CANCELLED_BY_USER) status = "cancelled";
+  const status = statusFromResultCode(resultCode);
 
   let receipt;
   let paidAt;
@@ -129,13 +130,58 @@ export const handleCallback = async (payload) => {
   return updated;
 };
 
+// A prompt expires after about a minute. If we still have no callback after that,
+// ask Safaricom directly, but not more than once per 20 seconds per payment.
+const RECONCILE_AFTER_SECONDS = 60;
+const RECONCILE_EVERY_MS = 20000;
+const lastQueried = new Map(); // paymentId -> timestamp of the last query
+
+const reconcilePending = async (payment) => {
+  const ageSeconds =
+    (Date.now() - new Date(payment.created_at).getTime()) / 1000;
+  if (ageSeconds < RECONCILE_AFTER_SECONDS || !payment.checkout_request_id)
+    return payment;
+
+  if (Date.now() - (lastQueried.get(payment.id) ?? 0) < RECONCILE_EVERY_MS)
+    return payment;
+  lastQueried.set(payment.id, Date.now());
+
+  const result = await queryStkStatus(payment.checkout_request_id);
+  if (!result) return payment; // still undecided, or the lookup failed: try again next poll
+
+  const status = statusFromResultCode(result.resultCode);
+
+  // Same "only if still pending" guard as the callback, so the two can never double-apply
+  const updated = await Payment.completeFromCallback(
+    payment.checkout_request_id,
+    {
+      status,
+      resultCode: result.resultCode,
+      resultDesc: result.resultDesc,
+      mpesaReceiptNumber: null, // the query API does not return the M-Pesa code
+      paidAt: status === "success" ? new Date() : null,
+      rawCallback: null,
+    },
+  );
+
+  // The real callback got there first: use its result
+  if (!updated) return (await Payment.findById(payment.id)) ?? payment;
+
+  if (status === "success") await Link.updateStatus(payment.link_id, "paid");
+  return updated;
+};
+
 // The pay page polls this after starting a payment
 export const getPaymentStatus = async (slug) => {
   const link = await linksService.getLinkBySlug(slug);
-  const payment = await Payment.findLatestByLink(link.id);
+  let payment = await Payment.findLatestByLink(link.id);
+
+  if (payment?.status === "pending") {
+    payment = await reconcilePending(payment);
+  }
 
   return {
-    linkStatus: link.status,
+    linkStatus: payment?.status === "success" ? "paid" : link.status,
     payment: payment ? Payment.toPublic(payment) : null,
   };
 };
