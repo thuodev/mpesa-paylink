@@ -2,7 +2,14 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const required = ["DATABASE_URL", "JWT_SECRET"];
+const required = [
+  "DATABASE_URL",
+  "JWT_SECRET",
+  "MPESA_CONSUMER_KEY",
+  "MPESA_CONSUMER_SECRET",
+  "MPESA_SHORTCODE",
+  "MPESA_PASSKEY",
+];
 const missing = required.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
@@ -23,6 +30,10 @@ export const config = {
   },
   mpesa: {
     env: process.env.MPESA_ENV || "sandbox",
+    baseUrl:
+      process.env.MPESA_ENV === "production"
+        ? "https://api.safaricom.co.ke"
+        : "https://sandbox.safaricom.co.ke",
     consumerKey: process.env.MPESA_CONSUMER_KEY,
     consumerSecret: process.env.MPESA_CONSUMER_SECRET,
     shortcode: process.env.MPESA_SHORTCODE,
