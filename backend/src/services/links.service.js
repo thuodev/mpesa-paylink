@@ -1,6 +1,7 @@
 import { customAlphabet } from "nanoid";
 import { HttpError } from "../middleware/error.js";
 import * as Link from "../models/link.model.js";
+import * as Payment from "../models/payment.model.js";
 
 // 10 characters, no lookalikes (0/O, 1/l/I) so links are easy to read out or retype
 const makeSlug = customAlphabet(
@@ -83,4 +84,19 @@ export const getLinkBySlug = async (slug) => {
   const link = await Link.findBySlug(slug);
   if (!link) throw new HttpError(404, "Payment link not found");
   return applyExpiry(link);
+};
+
+export const getSummary = async (userId) => {
+  const [counts, totals] = await Promise.all([
+    Link.countsForUser(userId),
+    Payment.totalsForUser(userId),
+  ]);
+
+  return {
+    totalLinks: counts.total,
+    paidLinks: counts.paid,
+    activeLinks: counts.active,
+    totalCollected: totals.total_collected,
+    paymentsCount: totals.payments_count,
+  };
 };

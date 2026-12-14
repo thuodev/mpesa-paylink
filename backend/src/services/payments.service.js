@@ -3,6 +3,7 @@ import * as Payment from "../models/payment.model.js";
 import * as linksService from "./links.service.js";
 import { initiateStkPush, queryStkStatus } from "./mpesa.service.js";
 import * as Link from "../models/link.model.js";
+import { maskPhone } from "../utils/phone.js";
 
 import { issueReceipt, emailReceipt } from "./receipt.service.js";
 
@@ -208,4 +209,21 @@ export const getPaymentStatus = async (slug) => {
     payment: payment ? Payment.toPublic(payment) : null,
     receiptUrl,
   };
+};
+
+// Owner view of one link's payment attempts, newest first.
+// Phone numbers are masked, and successful payments carry their receipt link.
+export const listLinkPayments = async (linkId) => {
+  const payments = await Payment.findAllByLink(linkId);
+
+  return Promise.all(
+    payments.map(async (p) => {
+      let receiptUrl = null;
+      if (p.status === "success") {
+        const receipt = await issueReceipt(p.id); // returns the existing one, or creates a missing one
+        receiptUrl = `/api/receipts/${p.id}?token=${receipt.download_token}`;
+      }
+      return { ...Payment.toPublic(p), phone: maskPhone(p.phone), receiptUrl };
+    }),
+  );
 };

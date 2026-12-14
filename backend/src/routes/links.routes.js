@@ -13,6 +13,7 @@ router.use(requireAuth);
 
 router.post("/", validate(createLinkSchema), linksController.createLink);
 router.get("/", linksController.listLinks);
+router.get("/summary", linksController.getSummary);
 router.get(
   "/:id",
   validate(linkIdParamSchema, "params"),
