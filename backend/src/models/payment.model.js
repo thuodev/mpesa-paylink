@@ -107,3 +107,24 @@ export const toPublic = (p) => ({
   paidAt: p.paid_at,
   createdAt: p.created_at,
 });
+
+export const findAllByLink = async (linkId) => {
+  const { rows } = await query(
+    "SELECT * FROM payments WHERE link_id = $1 ORDER BY created_at DESC",
+    [linkId],
+  );
+  return rows;
+};
+
+// Money actually received across all of one owner's links
+export const totalsForUser = async (userId) => {
+  const { rows } = await query(
+    `SELECT COALESCE(SUM(p.amount), 0)::int AS total_collected,
+            COUNT(*)::int AS payments_count
+       FROM payments p
+       JOIN payment_links l ON l.id = p.link_id
+      WHERE l.user_id = $1 AND p.status = 'success'`,
+    [userId],
+  );
+  return rows[0];
+};

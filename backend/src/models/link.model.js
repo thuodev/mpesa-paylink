@@ -81,3 +81,18 @@ export const toPublic = (link) => ({
   expiresAt: link.expires_at,
   createdAt: link.created_at,
 });
+
+// "Active" excludes links whose expiry time has passed, matching what the app shows
+export const countsForUser = async (userId) => {
+  const { rows } = await query(
+    `SELECT COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE status = 'paid')::int AS paid,
+            COUNT(*) FILTER (
+              WHERE status = 'active' AND (expires_at IS NULL OR expires_at > now())
+            )::int AS active
+       FROM payment_links
+      WHERE user_id = $1`,
+    [userId],
+  );
+  return rows[0];
+};
