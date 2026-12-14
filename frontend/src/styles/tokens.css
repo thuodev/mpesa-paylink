@@ -1,0 +1,49 @@
+:root {
+  /* Colour: Ink and amber */
+  --ink: #14213d;
+  --ink-hover: #0d172b;
+  --muted: #6f6a5f;
+  --accent: #b8862f;
+  --paper: #fbf8f3;
+  --tint: #f4eee2;
+  --line: #e4dccb;
+
+  /* Functional colour, used only where meaning needs it */
+  --danger: #b42318;
+  --success: #2e6b4f;
+
+  /* Type */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shape: small radii, hairline borders instead of heavy shadows */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --border: 1px solid var(--line);
+  --shadow-pop: 0 8px 24px rgba(20, 33, 61, 0.08);
+
+  /* Layout */
+  --content-width: 72rem;
+  --form-width: 26rem;
+}
