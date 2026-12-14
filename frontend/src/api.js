@@ -61,6 +61,7 @@ export const authApi = {
 export const linksApi = {
   create: (body) => request("/api/links", { method: "POST", body, auth: true }),
   list: () => request("/api/links", { auth: true }),
+  summary: () => request("/api/links/summary", { auth: true }),
   get: (id) => request(`/api/links/${id}`, { auth: true }),
   cancel: (id) =>
     request(`/api/links/${id}/cancel`, { method: "PATCH", auth: true }),

@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/AppLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 
 export default function App() {
   return (
@@ -10,10 +12,10 @@ export default function App() {
       <Route path="/register" element={<Register />} />
 
       <Route element={<ProtectedRoute />}>
-        <Route
-          path="/dashboard"
-          element={<p style={{ padding: "2rem" }}>Dashboard placeholder</p>}
-        />
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/links/new" element={<h1>New link</h1>} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
