@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { linksApi } from "../api.js";
 import CopyButton from "../components/CopyButton.jsx";
-import { formatKes, payUrl, toInternationalPhone } from "../utils/format.js";
+
+import { formatKes, payUrl, whatsappHref } from "../utils/format.js";
 
 const EMPTY = {
   title: "",
@@ -65,11 +66,7 @@ export default function NewLink() {
 
   if (created) {
     const url = payUrl(created.slug);
-    const greeting = created.clientName ? `Hi ${created.clientName}, ` : "Hi, ";
-    const message = `${greeting}here is your payment link for ${created.title} (${formatKes(created.amount)}): ${url}`;
-    const number = toInternationalPhone(created.clientPhone);
-    const whatsapp = `https://wa.me/${number ?? ""}?text=${encodeURIComponent(message)}`;
-
+    const whatsapp = whatsappHref(created);
     return (
       <div className="page-narrow">
         <h1>Your link is ready</h1>

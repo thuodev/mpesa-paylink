@@ -25,3 +25,10 @@ export const toInternationalPhone = (input) => {
     .match(/^(?:\+?254|0)([17]\d{8})$/);
   return match ? `254${match[1]}` : null;
 };
+
+// A WhatsApp link with the payment message typed out, opened straight to the client's chat when a phone is known
+export const whatsappHref = (link) => {
+  const greeting = link.clientName ? `Hi ${link.clientName}, ` : "Hi, ";
+  const message = `${greeting}here is your payment link for ${link.title} (${formatKes(link.amount)}): ${payUrl(link.slug)}`;
+  return `https://wa.me/${toInternationalPhone(link.clientPhone) ?? ""}?text=${encodeURIComponent(message)}`;
+};
