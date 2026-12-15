@@ -7,6 +7,7 @@ import NewLink from "./pages/NewLink.jsx";
 import Pay from "./pages/Pay.jsx";
 import Register from "./pages/Register.jsx";
 import LinkDetail from "./pages/LinkDetails.jsx";
+import Account from "./pages/Account.jsx";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/links/new" element={<NewLink />} />
           <Route path="/links/:id" element={<LinkDetail />} />
+          <Route path="/account" element={<Account />} />
         </Route>
       </Route>
 

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { linksApi, receiptHref } from "../api.js";
 import CopyButton from "../components/CopyButton.jsx";
 import StatusChip from "../components/StatusChip.jsx";
+import { ChevronLeftIcon } from "../components/Icons.jsx";
 import {
   formatDateTime,
   formatKes,
@@ -93,8 +94,9 @@ export default function LinkDetail() {
 
   return (
     <>
-      <Link to="/dashboard" className="back-link">
-        ← Back to dashboard
+      <Link to="/dashboard" className="btn btn-secondary btn-sm back-btn">
+        <ChevronLeftIcon width={18} height={18} />
+        Dashboard
       </Link>
 
       <div className="page-head">
