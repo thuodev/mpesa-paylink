@@ -53,3 +53,34 @@ export const getMe = async (userId) => {
   }
   return User.toPublic(user);
 };
+
+export const updateProfile = async (
+  userId,
+  { businessName, ownerName, phone },
+) => {
+  const user = await User.updateProfile(userId, {
+    businessName,
+    ownerName,
+    phone: phone || null,
+  });
+  if (!user) throw new HttpError(401, "Account no longer exists");
+  return User.toPublic(user);
+};
+
+export const changePassword = async (
+  userId,
+  { currentPassword, newPassword },
+) => {
+  const user = await User.findById(userId);
+  if (!user) throw new HttpError(401, "Account no longer exists");
+
+  // 400, not 401: the frontend treats a 401 as "your session expired" and signs you out
+  if (!(await bcrypt.compare(currentPassword, user.password_hash))) {
+    throw new HttpError(400, "Current password is incorrect");
+  }
+
+  await User.updatePasswordHash(
+    userId,
+    await bcrypt.hash(newPassword, BCRYPT_ROUNDS),
+  );
+};

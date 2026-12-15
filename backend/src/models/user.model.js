@@ -34,3 +34,21 @@ export const toPublic = (user) => ({
   email: user.email,
   phone: user.phone,
 });
+
+export const updateProfile = async (id, { businessName, ownerName, phone }) => {
+  const { rows } = await query(
+    `UPDATE users
+        SET business_name = $2, owner_name = $3, phone = $4
+      WHERE id = $1
+      RETURNING *`,
+    [id, businessName, ownerName, phone ?? null],
+  );
+  return rows[0] ?? null;
+};
+
+export const updatePasswordHash = async (id, passwordHash) => {
+  await query("UPDATE users SET password_hash = $2 WHERE id = $1", [
+    id,
+    passwordHash,
+  ]);
+};

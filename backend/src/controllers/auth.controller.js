@@ -15,3 +15,13 @@ export const me = async (req, res) => {
   const user = await authService.getMe(req.userId);
   res.json({ user });
 };
+
+export const updateMe = async (req, res) => {
+  const user = await authService.updateProfile(req.userId, req.validated.body);
+  res.json({ user });
+};
+
+export const changePassword = async (req, res) => {
+  await authService.changePassword(req.userId, req.validated.body);
+  res.json({ message: "Password updated" });
+};
