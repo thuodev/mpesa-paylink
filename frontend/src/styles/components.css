@@ -424,3 +424,30 @@
   padding: var(--space-7) var(--space-5);
   text-align: center;
 }
+
+/* Forms and share panel */
+textarea.input {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.page-narrow {
+  max-width: 36rem;
+}
+
+.form-grid {
+  display: grid;
+  column-gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .form-grid.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
