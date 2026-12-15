@@ -876,3 +876,15 @@ input::-ms-reveal {
     text-transform: uppercase;
   }
 }
+
+@media (max-width: 40rem) {
+  /* Collected on its own row, then Links, Paid and Waiting side by side */
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+
+  .stat {
+    padding: var(--space-3) var(--space-4);
+  }
+}
