@@ -5,6 +5,12 @@ const { baseUrl, consumerKey, consumerSecret } = config.mpesa;
 
 let cachedToken = null; // { value, expiresAt }
 
+// Daraja's sandbox allows about 30 requests a minute and only a burst of 3.
+// Space status queries out, and back off when Safaricom pushes back.
+const QUERY_MIN_GAP_MS = 4000;
+let lastQueryAt = 0;
+let queryBlockedUntil = 0;
+
 export const getAccessToken = async () => {
   if (cachedToken && Date.now() < cachedToken.expiresAt) {
     return cachedToken.value;
@@ -116,11 +122,23 @@ export const initiateStkPush = async ({
 };
 
 // Returns { resultCode, resultDesc } once Safaricom knows the outcome, or null if it is
-// still undecided or the lookup failed (the caller simply tries again later)
+// still undecided, the lookup failed, or we are backing off (the caller tries again later)
 export const queryStkStatus = async (checkoutRequestId) => {
+  const now = Date.now();
+  if (now < queryBlockedUntil || now - lastQueryAt < QUERY_MIN_GAP_MS)
+    return null;
+  lastQueryAt = now;
+
   const { shortcode, passkey } = config.mpesa;
 
-  const token = await getAccessToken();
+  let token;
+  try {
+    token = await getAccessToken();
+  } catch {
+    queryBlockedUntil = Date.now() + 15000;
+    return null;
+  }
+
   const timestamp = makeTimestamp();
   const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString(
     "base64",
@@ -140,19 +158,22 @@ export const queryStkStatus = async (checkoutRequestId) => {
         Timestamp: timestamp,
         CheckoutRequestID: checkoutRequestId,
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(15000),
     });
   } catch (err) {
     console.error("STK query request failed:", err.message);
+    queryBlockedUntil = Date.now() + 15000;
     return null;
   }
 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    // 500.001.1001 is the normal "still being processed" answer
-    if (data.errorCode !== "500.001.1001")
+    // 500.001.1001 is the normal "still being processed" answer: no need to back off
+    if (data.errorCode !== "500.001.1001") {
       console.error("STK query error:", res.status, data);
+      queryBlockedUntil = Date.now() + 60000;
+    }
     return null;
   }
 

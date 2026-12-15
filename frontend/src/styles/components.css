@@ -451,3 +451,96 @@ textarea.input {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* Public pay page */
+.pay-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+}
+
+.pay-card {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.pay-business {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.pay-title {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-2xl);
+}
+
+.pay-amount {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.pay-amount .amount {
+  margin: 0;
+  font-size: var(--text-3xl);
+}
+
+.pay-center {
+  text-align: center;
+}
+
+.pay-state {
+  padding: var(--space-4) 0 var(--space-2);
+  text-align: center;
+}
+
+.pay-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-4);
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.pay-mark-success {
+  color: var(--success);
+}
+
+.pay-mark-danger {
+  color: var(--danger);
+}
+
+.pay-footer {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 auto var(--space-4);
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}

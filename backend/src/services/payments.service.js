@@ -153,18 +153,10 @@ const RECONCILE_AFTER_SECONDS = 60;
 const RECONCILE_EVERY_MS = 20000;
 const lastQueried = new Map(); // paymentId -> timestamp of the last query
 
-const reconcilePending = async (payment) => {
-  const ageSeconds =
-    (Date.now() - new Date(payment.created_at).getTime()) / 1000;
-  if (ageSeconds < RECONCILE_AFTER_SECONDS || !payment.checkout_request_id)
-    return payment;
-
-  if (Date.now() - (lastQueried.get(payment.id) ?? 0) < RECONCILE_EVERY_MS)
-    return payment;
-  lastQueried.set(payment.id, Date.now());
-
+// Runs in the background so the status endpoint never waits on Safaricom
+const settleFromQuery = async (payment) => {
   const result = await queryStkStatus(payment.checkout_request_id);
-  if (!result) return payment; // still undecided, or the lookup failed: try again next poll
+  if (!result) return; // still undecided, or the lookup failed: a later poll tries again
 
   const status = statusFromResultCode(result.resultCode);
 
@@ -180,22 +172,34 @@ const reconcilePending = async (payment) => {
       rawCallback: null,
     },
   );
-
-  // The real callback got there first: use its result
-  if (!updated) return (await Payment.findById(payment.id)) ?? payment;
+  if (!updated) return; // the real callback got there first
 
   if (status === "success") await markPaid(payment);
-  return updated;
+};
+
+// A prompt expires after about a minute. If we still have no callback after that,
+// start a background lookup, at most once per 20 seconds per payment.
+const reconcilePending = (payment) => {
+  const ageSeconds =
+    (Date.now() - new Date(payment.created_at).getTime()) / 1000;
+  if (ageSeconds < RECONCILE_AFTER_SECONDS || !payment.checkout_request_id)
+    return;
+
+  if (Date.now() - (lastQueried.get(payment.id) ?? 0) < RECONCILE_EVERY_MS)
+    return;
+  lastQueried.set(payment.id, Date.now());
+
+  settleFromQuery(payment).catch((err) =>
+    console.error("Reconcile failed:", err.message),
+  );
 };
 
 // The pay page polls this after starting a payment
 export const getPaymentStatus = async (slug) => {
   const link = await linksService.getLinkBySlug(slug);
-  let payment = await Payment.findLatestByLink(link.id);
+  const payment = await Payment.findLatestByLink(link.id);
 
-  if (payment?.status === "pending") {
-    payment = await reconcilePending(payment);
-  }
+  if (payment?.status === "pending") reconcilePending(payment); // not awaited, on purpose
 
   // issueReceipt is safe to repeat: it returns the existing receipt, or creates a missing one
   let receiptUrl = null;
