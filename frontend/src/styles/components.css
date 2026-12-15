@@ -786,3 +786,38 @@ textarea.input {
   font-size: var(--text-xl);
   font-weight: 600;
 }
+
+/* Password field with a show/hide button */
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .input {
+  padding-right: 3rem;
+}
+
+.input-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.input-toggle:hover {
+  color: var(--ink);
+}
+
+/* Edge adds its own reveal icon: hide it so there aren't two eyes */
+input::-ms-reveal {
+  display: none;
+}

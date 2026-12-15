@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { authApi } from "../api.js";
 import BackLink from "../components/BackLink.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 const EMPTY = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
@@ -74,11 +75,9 @@ export default function ChangePassword() {
           <label className="label" htmlFor="currentPassword">
             Current password
           </label>
-          <input
-            className="input"
+          <PasswordInput
             id="currentPassword"
             name="currentPassword"
-            type="password"
             autoComplete="current-password"
             value={form.currentPassword}
             onChange={onChange}
@@ -90,11 +89,9 @@ export default function ChangePassword() {
           <label className="label" htmlFor="newPassword">
             New password
           </label>
-          <input
-            className="input"
+          <PasswordInput
             id="newPassword"
             name="newPassword"
-            type="password"
             autoComplete="new-password"
             value={form.newPassword}
             onChange={onChange}
@@ -107,11 +104,9 @@ export default function ChangePassword() {
           <label className="label" htmlFor="confirmPassword">
             Confirm new password
           </label>
-          <input
-            className="input"
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             value={form.confirmPassword}
             onChange={onChange}

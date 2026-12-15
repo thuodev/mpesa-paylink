@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 const EMPTY = {
   businessName: "",
@@ -134,11 +135,9 @@ export default function Register() {
             <label className="label" htmlFor="password">
               Password
             </label>
-            <input
-              className="input"
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               value={form.password}
               onChange={onChange}

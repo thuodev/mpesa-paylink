@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -70,11 +71,9 @@ export default function Login() {
             <label className="label" htmlFor="password">
               Password
             </label>
-            <input
-              className="input"
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               value={form.password}
               onChange={onChange}
