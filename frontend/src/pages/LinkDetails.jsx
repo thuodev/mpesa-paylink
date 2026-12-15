@@ -186,14 +186,16 @@ export default function LinkDetail() {
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td>{formatDateTime(p.paidAt ?? p.createdAt)}</td>
-                  <td>
+                  <td data-label="When">
+                    {formatDateTime(p.paidAt ?? p.createdAt)}
+                  </td>
+                  <td data-label="Status">
                     <StatusChip status={p.status} />
                     {(p.status === "failed" || p.status === "cancelled") &&
                       p.resultDesc && <p className="row-sub">{p.resultDesc}</p>}
                   </td>
-                  <td>{p.phone}</td>
-                  <td>
+                  <td data-label="Phone">{p.phone}</td>
+                  <td data-label="M-Pesa code">
                     {p.mpesaReceiptNumber ??
                       (p.status === "success" ? "Confirmed by M-Pesa" : "-")}
                   </td>

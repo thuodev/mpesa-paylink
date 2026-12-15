@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { linksApi } from "../api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import CopyButton from "../components/CopyButton.jsx";
+import { ChevronRightIcon } from "../components/Icons.jsx";
 import StatusChip from "../components/StatusChip.jsx";
 import { formatDate, formatKes, payUrl } from "../utils/format.js";
 
@@ -52,7 +53,7 @@ export default function Dashboard() {
           </p>
           <h1>Dashboard</h1>
         </div>
-        <Link to="/links/new" className="btn btn-primary">
+        <Link to="/links/new" className="btn btn-primary only-desktop">
           New payment link
         </Link>
       </div>
@@ -113,50 +114,79 @@ export default function Dashboard() {
               </Link>
             </div>
           ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Link</th>
-                    <th className="num">Amount</th>
-                    <th>Status</th>
-                    <th>
-                      <span className="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.links.map((link) => (
-                    <tr key={link.id}>
-                      <td>
-                        <p className="row-title">{link.title}</p>
-                        <p className="row-sub">
-                          {link.clientName ?? "No client name"} ·{" "}
-                          {formatDate(link.createdAt)}
-                        </p>
-                      </td>
-                      <td className="num">{formatKes(link.amount)}</td>
-                      <td>
-                        <StatusChip status={link.status} />
-                      </td>
-                      <td>
-                        <div className="row-actions">
-                          {link.status === "active" && (
-                            <CopyButton text={payUrl(link.slug)} />
-                          )}
-                          <Link
-                            to={`/links/${link.id}`}
-                            className="btn btn-secondary btn-sm"
-                          >
-                            View
-                          </Link>
-                        </div>
-                      </td>
+            <>
+              {/* Desktop: table */}
+              <div className="table-wrap only-desktop">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Link</th>
+                      <th className="num">Amount</th>
+                      <th>Status</th>
+                      <th>
+                        <span className="sr-only">Actions</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {data.links.map((link) => (
+                      <tr key={link.id}>
+                        <td>
+                          <p className="row-title">{link.title}</p>
+                          <p className="row-sub">
+                            {link.clientName ?? "No client name"} ·{" "}
+                            {formatDate(link.createdAt)}
+                          </p>
+                        </td>
+                        <td className="num">{formatKes(link.amount)}</td>
+                        <td>
+                          <StatusChip status={link.status} />
+                        </td>
+                        <td>
+                          <div className="row-actions">
+                            {link.status === "active" && (
+                              <CopyButton text={payUrl(link.slug)} />
+                            )}
+                            <Link
+                              to={`/links/${link.id}`}
+                              className="btn btn-secondary btn-sm"
+                            >
+                              View
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Phone: app-style list, the whole row is one tap target */}
+              <div className="list only-mobile">
+                {data.links.map((link) => (
+                  <Link
+                    key={link.id}
+                    to={`/links/${link.id}`}
+                    className="list-row"
+                  >
+                    <div className="link-row-main">
+                      <p className="row-title">{link.title}</p>
+                      <p className="row-sub">
+                        {link.clientName ?? "No client name"} ·{" "}
+                        {formatDate(link.createdAt)}
+                      </p>
+                    </div>
+                    <div className="link-row-side">
+                      <span className="link-row-amount">
+                        {formatKes(link.amount)}
+                      </span>
+                      <StatusChip status={link.status} />
+                    </div>
+                    <ChevronRightIcon width={18} height={18} />
+                  </Link>
+                ))}
+              </div>
+            </>
           )}
         </>
       )}
