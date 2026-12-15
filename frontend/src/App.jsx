@@ -8,7 +8,8 @@ import Pay from "./pages/Pay.jsx";
 import Register from "./pages/Register.jsx";
 import LinkDetail from "./pages/LinkDetails.jsx";
 import Account from "./pages/Account.jsx";
-
+import EditProfile from "./pages/EditProfile.jsx";
+import ChangePassword from "./pages/ChangePassword.jsx";
 export default function App() {
   return (
     <Routes>
@@ -22,6 +23,8 @@ export default function App() {
           <Route path="/links/new" element={<NewLink />} />
           <Route path="/links/:id" element={<LinkDetail />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/account/profile" element={<EditProfile />} />
+          <Route path="/account/password" element={<ChangePassword />} />
         </Route>
       </Route>
 

@@ -55,6 +55,10 @@ const request = async (path, { method = "GET", body, auth = false } = {}) => {
 export const authApi = {
   register: (body) => request("/api/auth/register", { method: "POST", body }),
   login: (body) => request("/api/auth/login", { method: "POST", body }),
+  updateMe: (body) =>
+    request("/api/auth/me", { method: "PUT", body, auth: true }),
+  changePassword: (body) =>
+    request("/api/auth/change-password", { method: "POST", body, auth: true }),
   me: () => request("/api/auth/me", { auth: true }),
 };
 

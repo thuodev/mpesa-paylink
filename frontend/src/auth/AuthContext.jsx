@@ -48,16 +48,21 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  const updateProfile = useCallback(async (details) => {
+    const { user: me } = await authApi.updateMe(details);
+    setUser(me); // every screen showing the business name updates at once
+    return me;
+  }, []);
+
   const logout = useCallback(() => {
     clearToken();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, logout, updateProfile }),
+    [user, loading, login, register, logout, updateProfile],
   );
-
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

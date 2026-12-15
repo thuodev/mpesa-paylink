@@ -13,7 +13,7 @@ export default function AppLayout() {
     pathname === "/dashboard" ||
     (pathname.startsWith("/links/") && pathname !== "/links/new");
   const addActive = pathname === "/links/new";
-  const accountActive = pathname === "/account";
+  const accountActive = pathname.startsWith("/account");
 
   return (
     <>
