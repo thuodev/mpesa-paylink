@@ -5,6 +5,7 @@ import { formatKes } from "../utils/format.js";
 
 const POLL_MS = 3000;
 const SLOW_AFTER_MS = 90000;
+const STALLED_AFTER_MS = 180000;
 
 // Which screen the latest payment status maps to
 const phaseFromStatus = (status) => {
@@ -38,7 +39,7 @@ export default function Pay() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [slow, setSlow] = useState(false);
-
+  const [stalled, setStalled] = useState(false);
   const load = useCallback(async () => {
     setPhase("loading");
     try {
@@ -94,7 +95,9 @@ export default function Pay() {
           setPhase("failed");
           return;
         }
-        setSlow(Date.now() - startedAt > SLOW_AFTER_MS);
+        const waited = Date.now() - startedAt;
+        setSlow(waited > SLOW_AFTER_MS);
+        setStalled(waited > STALLED_AFTER_MS);
       } catch {
         // A network blip must not abort the wait: just try again
       }
@@ -116,6 +119,7 @@ export default function Pay() {
     try {
       await payApi.start(slug, phone);
       setSlow(false);
+      setStalled(false);
       setPhase("waiting");
     } catch (err) {
       // 409 can mean a prompt is already open, or the link was paid: check before showing an error
@@ -249,11 +253,31 @@ export default function Pay() {
                 Enter your M-Pesa PIN to approve the payment. This page updates
                 by itself.
               </p>
-              {slow && (
+              {slow && !stalled && (
                 <p className="hint">
                   Still waiting. If you have already paid, your receipt will
                   appear here shortly.
                 </p>
+              )}
+              {stalled && (
+                <>
+                  <p className="hint">
+                    This is taking longer than usual. If no prompt reached your
+                    phone, you can start over. If you have already paid, your
+                    receipt will appear here shortly.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-block"
+                    style={{ marginTop: "var(--space-4)" }}
+                    onClick={() => {
+                      setError("");
+                      setPhase("ready");
+                    }}
+                  >
+                    Start over
+                  </button>
+                </>
               )}
             </div>
           </>
