@@ -236,10 +236,18 @@ export const buildReceiptPdf = (ctx, receiptNo) =>
 
 // Safe to call more than once: a payment only ever gets one receipt
 export const issueReceipt = async (paymentId) => {
+  const ctx = await Receipt.findContext(paymentId);
+  if (!ctx)
+    throw new Error(`Cannot issue a receipt: payment ${paymentId} not found`);
+
   const created = await Receipt.createIfMissing({
     paymentId,
     receiptNo: await Receipt.nextReceiptNo(),
     downloadToken: crypto.randomBytes(24).toString("hex"),
+    // Copied now, so the receipt never changes when the profile does
+    businessName: ctx.business_name,
+    businessEmail: ctx.business_email,
+    businessPhone: ctx.business_phone,
   });
   return created ?? (await Receipt.findByPaymentId(paymentId));
 };

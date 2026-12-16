@@ -62,6 +62,9 @@ CREATE TABLE IF NOT EXISTS receipts (
   receipt_no     TEXT NOT NULL UNIQUE,
   download_token TEXT NOT NULL UNIQUE,
   pdf_path       TEXT,
+    business_name  TEXT,
+  business_email TEXT,
+  business_phone TEXT,
   emailed_at     TIMESTAMPTZ,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
