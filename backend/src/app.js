@@ -14,6 +14,11 @@ import receiptsRoutes from "./routes/receipts.routes.js";
 const app = express();
 if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 
+// TEMPORARY: remove once TRUST_PROXY is confirmed
+app.get("/debug/ip", (req, res) =>
+  res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] }),
+);
+
 app.use(helmet());
 
 app.use(cors({ origin: config.frontendUrl }));
@@ -27,6 +32,11 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ status: "error", database: "unreachable" });
   }
 });
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true });
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/links", linksRoutes);
 app.use("/api/pay", payRoutes);
