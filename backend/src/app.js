@@ -15,9 +15,9 @@ const app = express();
 if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 
 // TEMPORARY: remove once TRUST_PROXY is confirmed
-app.get("/debug/ip", (req, res) =>
-  res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] }),
-);
+// app.get("/debug/ip", (req, res) =>
+//   res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] }),
+// );
 
 app.use(helmet());
 
