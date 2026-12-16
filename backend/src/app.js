@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { config } from "./config/env.js";
 import { query } from "./db/pool.js";
 
@@ -13,8 +14,10 @@ import receiptsRoutes from "./routes/receipts.routes.js";
 const app = express();
 if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 
+app.use(helmet());
+
 app.use(cors({ origin: config.frontendUrl }));
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", async (req, res) => {
   try {
