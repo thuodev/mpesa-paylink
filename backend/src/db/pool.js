@@ -5,6 +5,7 @@ const { Pool } = pg;
 
 export const pool = new Pool({
   connectionString: config.databaseUrl,
+  connectionTimeoutMillis: 15000,
   // Hosted databases (Render, Railway) usually require SSL; local does not.
   ssl: config.nodeEnv === "production" ? { rejectUnauthorized: false } : false,
 });

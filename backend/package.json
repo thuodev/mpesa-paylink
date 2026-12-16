@@ -1,5 +1,8 @@
 {
   "name": "backend",
+  "engines": {
+    "node": ">=20"
+  },
   "version": "1.0.0",
   "description": "",
   "main": "index.js",

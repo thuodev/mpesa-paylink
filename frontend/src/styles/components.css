@@ -888,3 +888,39 @@ input::-ms-reveal {
     padding: var(--space-3) var(--space-4);
   }
 }
+
+@media (max-width: 40rem) {
+  /* The pay page becomes a flat, top-aligned screen instead of a floating card */
+  .pay-shell {
+    justify-content: flex-start;
+    gap: var(--space-4);
+    padding-top: max(var(--space-6), env(safe-area-inset-top));
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+
+  .pay-card.card {
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .pay-shell .pay-footer {
+    margin-top: auto;
+  }
+
+  .pay-title {
+    font-size: var(--text-2xl);
+  }
+
+  /* A big, easy target for the one thing the client came to do */
+  .pay-card .btn-block {
+    min-height: 3.25rem;
+    font-size: var(--text-lg);
+  }
+
+  /* 16px inputs: smaller text makes iPhones zoom the page when the field is focused */
+  .pay-card .input {
+    font-size: 1rem;
+    min-height: 3rem;
+  }
+}
