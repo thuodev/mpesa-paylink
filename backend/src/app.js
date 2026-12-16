@@ -11,6 +11,7 @@ import mpesaRoutes from "./routes/mpesa.routes.js";
 import receiptsRoutes from "./routes/receipts.routes.js";
 
 const app = express();
+if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 
 app.use(cors({ origin: config.frontendUrl }));
 app.use(express.json());
