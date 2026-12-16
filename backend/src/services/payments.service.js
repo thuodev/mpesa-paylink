@@ -57,6 +57,8 @@ export const startPayment = async (slug, phone) => {
 };
 
 const CANCELLED_BY_USER = 1032;
+// Safaricom's interim answer: the payment is in progress, not finished or failed
+const STILL_PROCESSING = 4999;
 
 const statusFromResultCode = (code) =>
   code === 0 ? "success" : code === CANCELLED_BY_USER ? "cancelled" : "failed";
@@ -91,6 +93,15 @@ export const handleCallback = async (payload) => {
   }
 
   const resultCode = Number(cb.ResultCode);
+
+  if (resultCode === STILL_PROCESSING) {
+    console.warn(
+      "Callback says still processing, waiting for the final result:",
+      cb.CheckoutRequestID,
+    );
+    return;
+  }
+
   const items = cb.CallbackMetadata?.Item;
 
   const status = statusFromResultCode(resultCode);
@@ -157,6 +168,8 @@ const lastQueried = new Map(); // paymentId -> timestamp of the last query
 const settleFromQuery = async (payment) => {
   const result = await queryStkStatus(payment.checkout_request_id);
   if (!result) return; // still undecided, or the lookup failed: a later poll tries again
+
+  if (result.resultCode === STILL_PROCESSING) return; // not final: ask again on a later poll
 
   const status = statusFromResultCode(result.resultCode);
 
