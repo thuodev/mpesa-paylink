@@ -11,8 +11,8 @@ import payRoutes from "./routes/pay.routes.js";
 import mpesaRoutes from "./routes/mpesa.routes.js";
 import receiptsRoutes from "./routes/receipts.routes.js";
 
-import { requireCallbackSecret } from "./middleware/callbackSecret.js";
-import { getAccessToken, initiateStkPush } from "./services/mpesa.service.js";
+// import { requireCallbackSecret } from "./middleware/callbackSecret.js";
+// import { getAccessToken, initiateStkPush } from "./services/mpesa.service.js";
 
 const app = express();
 if (config.trustProxy) app.set("trust proxy", config.trustProxy);
