@@ -10,9 +10,11 @@ import LinkDetail from "./pages/LinkDetails.jsx";
 import Account from "./pages/Account.jsx";
 import EditProfile from "./pages/EditProfile.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
+import Landing from "./pages/Landing.jsx";
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pay/:slug" element={<Pay />} />
