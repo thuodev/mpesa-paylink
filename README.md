@@ -83,7 +83,7 @@ frontend/
 You need Node.js 20 or newer, PostgreSQL, and a free [Daraja](https://developer.safaricom.co.ke) account with an app that has M-Pesa Express (STK Push) enabled.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/mpesa-paylink.git
+git clone https://github.com/thuodev/mpesa-paylink.git
 cd mpesa-paylink
 
 # Database
